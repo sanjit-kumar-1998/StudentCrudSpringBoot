@@ -1,7 +1,8 @@
 package com.techcoder.CrudDemoSpringbootApplication.controller;
 
-import com.techcoder.CrudDemoSpringbootApplication.entity.Student;
+import com.techcoder.CrudDemoSpringbootApplication.dto.*;
 import com.techcoder.CrudDemoSpringbootApplication.service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,78 +20,63 @@ public class StudentController {
     }
 
     //Create Student
-    @PostMapping("/create")
-    public ResponseEntity<?> createStudent(@RequestBody Student student) {
-        try{
-            Student createdStudent = studentService.createStudent(student);
-            return ResponseEntity.status(HttpStatus.CREATED).body(createdStudent);
-        } catch (IllegalArgumentException e) {
+    @PostMapping
+    public ResponseEntity<CreateStudentResponseDto> createStudent(
+            @Valid @RequestBody CreateStudentRequestDto studentReqDto) {
+
+            CreateStudentResponseDto createdStudent =
+                    studentService.createStudent(studentReqDto);
+
             return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+                    .status(HttpStatus.CREATED)
+                    .body(createdStudent);
     }
 
     //Read one Student
-    @GetMapping("/get/{id}")
-    public ResponseEntity<Student> getStudent(@PathVariable Long id){
-       Student studentResp = studentService.getStudentById(id);
-       if(studentResp == null) {
-           return ResponseEntity.notFound().build();
-       }
+    @GetMapping("/{id}")
+    public ResponseEntity<GetStudentResponseDto> getStudent(@PathVariable Long id){
+
+       GetStudentResponseDto studentResp = studentService.getStudentById(id);
         return ResponseEntity.ok(studentResp);
     }
 
-    @GetMapping("/getAll")
-    public ResponseEntity<List<Student>> getAllStudent() {
-        List<Student> studentList = studentService.getAllStudent();
-        if(studentList.isEmpty()){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.status(HttpStatus.FOUND).body(studentList);
+    @GetMapping
+    public ResponseEntity<List<GetStudentResponseDto>> getAllStudent() {
+
+        List<GetStudentResponseDto> studentList = studentService.getAllStudent();
+        return ResponseEntity.status(HttpStatus.OK).body(studentList);
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<?> updateStudentById(@PathVariable Long id,
-                                                     @RequestBody Student studentReq) {
-        try{
-            Student studentResp = studentService.updateStudentById(id, studentReq);
-            if(studentResp == null) {
-                return ResponseEntity.notFound().build();
-            }
+    @PutMapping("/{id}")
+    public ResponseEntity<UpdateStudentResponseDto> updateStudentById(
+            @PathVariable Long id, @RequestBody UpdateStudentRequestDto studentReq) {
+
+            UpdateStudentResponseDto studentResp = studentService.updateStudentById(id, studentReq);
             return ResponseEntity.ok(studentResp);
-        }catch (IllegalArgumentException e){
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteStudent(@PathVariable Long id) {
-        Boolean isDelete = studentService.deleteStudent(id);
-        if(!isDelete){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok("Record deleted successfully");
+
+        studentService.deleteStudent(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/delete-soft/{id}")
     public ResponseEntity<String> deleteStudentSoftly(@PathVariable Long id) {
-        Boolean isDelete = studentService.deleteStudentSoftly(id);
-        if(!isDelete){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok("Record deleted softly");
+
+        studentService.deleteStudentSoftly(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/search")
-    public ResponseEntity<?> searchByName(@RequestParam String name) {
-        try{
-            List<Student> students = studentService.searchByName(name);
-            return ResponseEntity.ok(students);
-        }catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<List<GetStudentResponseDto>> searchByName(
+            @RequestParam String name) {
+
+            List<GetStudentResponseDto> students =
+                    studentService.searchByName(name);
+
+            return ResponseEntity.status(HttpStatus.OK).body(students);
     }
 }

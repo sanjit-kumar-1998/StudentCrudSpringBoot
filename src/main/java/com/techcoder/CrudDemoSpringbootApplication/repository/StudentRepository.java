@@ -14,4 +14,6 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     List<Student> findByDeleteIsFalse();
     boolean existsByRollNo(int rollNo);
     List<Student> findByNameStartingWithIgnoreCaseAndDeleteIsFalse(String trim);
+
+    Boolean existsByEmail(String email);
 }
